@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>土地複丈費及建築改良物測量費試算</title>
+  <meta name="description" content="依土地複丈費及建築改良物測量費收費標準（112年版）試算土地鑑界、分割複丈費與建物第一次測量、建物複丈費">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <h1>土地複丈費及建築改良物測量費試算</h1>
+
+    <div class="tabs" role="tablist" aria-label="試算類型">
+      <button type="button" id="tab-land" role="tab" aria-selected="true" aria-controls="panel-land">土地複丈</button>
+      <button type="button" id="tab-building" role="tab" aria-selected="false" aria-controls="panel-building">建物測量</button>
+    </div>
+
+    <section id="panel-land" role="tabpanel" aria-labelledby="tab-land">
+      <form id="land-form">
+        <label for="land-district">行政區：</label>
+        <select id="land-district" name="district" required>
+          <option value="">請選擇行政區</option>
+        </select>
+
+        <label for="land-section">地段：</label>
+        <select id="land-section" name="section" required disabled>
+          <option value="">請先選擇行政區</option>
+        </select>
+
+        <label for="land-number">地號：</label>
+        <input type="text" id="land-number" name="land-number" placeholder="地號為8碼，如320-1為03200001" inputmode="numeric" pattern="[0-9]{8}" required>
+
+        <label for="land-case-type">案件類型：</label>
+        <select id="land-case-type" name="case-type" required>
+          <option value="">請選擇案件類型</option>
+          <option value="鑑界案件">鑑界案件</option>
+          <option value="分割案件">分割案件</option>
+        </select>
+
+        <div id="appraisal-fields" style="display: none;">
+          <label for="appraisal-points">指定鑑定界址點數：</label>
+          <input type="number" id="appraisal-points" name="appraisal-points" min="1" step="1" inputmode="numeric" placeholder="至少1點；每5點為1單位，不足5點以5點計">
+        </div>
+
+        <div id="partition-fields" style="display: none;">
+          <label for="partition-lines">分割線段數：</label>
+          <p class="hint">施測費每線段500元，含界標成本；因地籍圖圖幅切分之線段不得重複計數。</p>
+          <input type="number" id="partition-lines" name="partition-lines" min="1" step="1" inputmode="numeric" placeholder="至少1線段">
+
+          <label for="confirmation-points">未能埋設界標一併申請確定界址點數：</label>
+          <input type="number" id="confirmation-points" name="confirmation-points" min="0" step="1" inputmode="numeric" placeholder="無則填0；每點加繳200元">
+        </div>
+
+        <button type="submit">查詢</button>
+      </form>
+
+      <div id="land-result" style="display: none;">
+        <h2>查詢結果</h2>
+        <p id="land-result-text"></p>
+      </div>
+
+      <button id="reset-btn" style="display: none;">初始化</button>
+    </section>
+
+    <section id="panel-building" role="tabpanel" aria-labelledby="tab-building" style="display: none;">
+      <form id="building-form">
+        <p class="hint">行政區、地段、地號僅供案件識別，不參與費用計算。</p>
+        <label for="building-district">行政區：</label>
+        <select id="building-district" required>
+          <option value="">請選擇行政區</option>
+        </select>
+
+        <label for="building-section">地段：</label>
+        <select id="building-section" disabled required>
+          <option value="">請先選擇行政區</option>
+        </select>
+
+        <label for="building-land-number">地號：</label>
+        <input type="text" id="building-land-number" placeholder="地號為8碼，如264-3為02640003" inputmode="numeric" pattern="[0-9]{8}" required>
+
+        <label for="building-case-type">案件類型：</label>
+        <select id="building-case-type" required>
+          <option value="">請選擇案件類型</option>
+          <option value="建物第一次測量">建物第一次測量</option>
+          <option value="建物複丈">建物複丈</option>
+        </select>
+
+        <div id="detail-field" style="display:none;">
+          <label for="detail-type">詳細項目：</label>
+          <select id="detail-type" required>
+            <option value="">請選擇詳細項目</option>
+          </select>
+        </div>
+
+        <div id="dynamic-inputs"></div>
+
+        <button type="submit">計算費用</button>
+      </form>
+
+      <div id="building-result" style="display:none;">
+        <h2>計算結果</h2>
+        <p id="building-result-text"></p>
+      </div>
+    </section>
+
+    <footer>
+      <p>法規依據：《土地複丈費及建築改良物測量費收費標準》112-01-13 修正、112-05-01 施行（<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?PCODE=D0060046" target="_blank" rel="noopener">全國法規資料庫</a>）。</p>
+      <p>土地面積查詢目前僅支援路竹區新園段、中華段；其他地段無法以地號查面積試算。</p>
+      <p>成果圖工本費另計：電腦列印每張20元、人工影印每張15元。</p>
+      <p>試算僅供參考，實際以地政事務所核定為準。</p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
