@@ -31,6 +31,24 @@ function readIntAtLeast(id, label, min) {
   return value;
 }
 
+// 地號正規化：台灣地號 8 碼＝母號 4 碼＋子號 4 碼，各自靠右補零。
+// 支援民眾慣用寫法：312-3、1-17、66-9、312（無子號）、03120003（已 8 碼）；
+// 全形數字／全形連字號自動轉半形，空白忽略。格式錯誤直接丟錯，不靜默算錯。
+function normalizeLandNumber(rawInput) {
+  const cleaned = String(rawInput ?? '')
+    .replace(/[０-９]/g, (ch) => String(ch.charCodeAt(0) - 0xFF10))
+    .replace(/－/g, '-')
+    .replace(/\s+/g, '');
+  if (/^\d{8}$/.test(cleaned)) return cleaned;
+  const match = /^(\d{1,4})(?:-(\d{1,4}))?$/.exec(cleaned);
+  if (!match) {
+    throw new Error('地號格式不正確，請輸入如 312-3 或 03120003');
+  }
+  const mother = match[1].padStart(4, '0');
+  const sub = (match[2] ?? '0').padStart(4, '0');
+  return mother + sub;
+}
+
 // ---------- 分頁切換 ----------
 const tabLand = $('tab-land');
 const tabBuilding = $('tab-building');
@@ -101,7 +119,7 @@ function getTier(area, tiers) {
   return tier;
 }
 
-async function calculateLandFee(landData, caseType, inputs) {
+async function calculateLandFee(landData, caseType, inputs, landNumberInfo) {
   const area = Number(landData.登記面積 ?? landData.面積);
   if (!Number.isFinite(area) || area < 0) throw new Error('此地號的登記面積資料異常');
 
@@ -112,6 +130,7 @@ async function calculateLandFee(landData, caseType, inputs) {
   const tier = getTier(area, feeStandard.tiers);
   const baseFee = tier.baseFee;
   const lines = [
+    `地號：${landNumberInfo.normalized}${landNumberInfo.raw !== landNumberInfo.normalized ? `（原輸入：${landNumberInfo.raw}）` : ''}`,
     `登記面積：${area} 平方公尺（${caseType === '分割案件' ? '分割前每筆地號' : '每筆地號'}）`,
     `基本費級距：${tier.級距 ?? ''}，基本費 ${baseFee} 元`,
   ];
@@ -139,17 +158,21 @@ $('land-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const district = landDistrict.value;
   const section = landSection.value;
-  const landNumber = $('land-number').value.trim();
+  const rawLandNumber = $('land-number').value.trim();
   const caseType = landCaseType.value;
 
-  if (!district || !section || !landNumber || !caseType) {
+  if (!district || !section || !rawLandNumber || !caseType) {
     showLandResult('請完整填寫表單');
     return;
   }
-  if (!/^\d{8}$/.test(landNumber)) {
-    showLandResult('地號必須是 8 位數字（如 320-1 為 03200001）');
+  let landNumber;
+  try {
+    landNumber = normalizeLandNumber(rawLandNumber);
+  } catch (error) {
+    showLandResult(error.message);
     return;
   }
+  $('land-number').value = landNumber;
   const mapping = sectionMapping[section];
   if (!mapping) {
     showLandResult('目前僅支援『新園段』與『中華段』的查詢');
@@ -168,10 +191,10 @@ $('land-form').addEventListener('submit', async (event) => {
       (item) => Number(item.地段) === mapping.code && Number(item.地號) === Number(landNumber),
     );
     if (!landData) {
-      showLandResult('未找到此地號的資料');
+      showLandResult(`未找到地號 ${landNumber} 的資料，請確認行政區、地段與地號`);
       return;
     }
-    await calculateLandFee(landData, caseType, inputs);
+    await calculateLandFee(landData, caseType, inputs, { raw: rawLandNumber, normalized: landNumber });
   } catch (error) {
     console.error(error);
     showLandResult(error.message || '資料讀取錯誤');
