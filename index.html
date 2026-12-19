@@ -29,8 +29,7 @@
         </select>
 
         <label for="land-number">地號：</label>
-        <input type="text" id="land-number" name="land-number" placeholder="可輸入 312-3、312 或 03120003，系統自動補齊8碼" required>
-        <p class="hint">地號可輸入子母號寫法（如 312-3、1-17）或母號（如 312），系統自動補齊為 8 碼再查詢。</p>
+        <input type="text" id="land-number" name="land-number" placeholder="地號為8碼，如320-1為03200001；子母號可直接輸入如312-3" required>
 
         <label for="land-case-type">案件類型：</label>
         <select id="land-case-type" name="case-type" required>
@@ -78,7 +77,7 @@
         </select>
 
         <label for="building-land-number">地號：</label>
-        <input type="text" id="building-land-number" placeholder="地號為8碼，如264-3為02640003" inputmode="numeric" pattern="[0-9]{8}" required>
+        <input type="text" id="building-land-number" placeholder="地號為8碼，如264-3為02640003；子母號可直接輸入如312-3">
 
         <label for="building-case-type">案件類型：</label>
         <select id="building-case-type" required>

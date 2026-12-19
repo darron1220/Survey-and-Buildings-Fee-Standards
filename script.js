@@ -368,9 +368,17 @@ detailTypeSelect.addEventListener('change', renderDetailInputs);
 
 $('building-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  if (!/^\d{8}$/.test($('building-land-number').value.trim())) {
-    showBuildingResult('地號需為 8 位數字格式，例如 02440000');
-    return;
+  // 地號僅供識別：填了就正規化補齊 8 碼顯示，格式錯誤只提醒、不擋計算；空白照常計算
+  const rawBuildingLandNumber = $('building-land-number').value.trim();
+  let landNumberNote = '';
+  if (rawBuildingLandNumber) {
+    try {
+      const normalized = normalizeLandNumber(rawBuildingLandNumber);
+      $('building-land-number').value = normalized;
+      landNumberNote = `地號：${normalized}${rawBuildingLandNumber !== normalized ? `（原輸入：${rawBuildingLandNumber}）` : ''}`;
+    } catch {
+      landNumberNote = '提醒：地號格式不正確，請輸入如 312-3 或 03120003（地號僅供識別，已照常計算）';
+    }
   }
   const caseType = buildingCaseType.value;
   const def = DETAIL_DEFS[caseType]?.[detailTypeSelect.value];
@@ -385,7 +393,7 @@ $('building-form').addEventListener('submit', async (e) => {
       if (!Number.isFinite(v)) throw new Error(`費用資料缺少「${key}」`);
       return v;
     };
-    const lines = [];
+    const lines = landNumberNote ? [landNumberNote] : [];
     let totalFee = 0;
     const addLine = (name, qty, unit, unitFee) => {
       totalFee += qty * unitFee;
@@ -416,6 +424,6 @@ $('building-form').addEventListener('submit', async (e) => {
     showBuildingResult(lines.join('\n'));
   } catch (error) {
     console.error(error);
-    showBuildingResult(error.message || '費用資料讀取錯誤');
+    showBuildingResult(`${landNumberNote ? `${landNumberNote}\n` : ''}${error.message || '費用資料讀取錯誤'}`);
   }
 });
